@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block title %}Cài đặt API Keys{% endblock %}
+
+{% block content %}
+<div class="profile-layout" style="max-width: 960px;">
+
+    <!-- ── SIDEBAR BÊN TRÁI ── -->
+    <div class="profile-sidebar">
+        <div class="profile-user-brief">
+            <h2>⚙️ Cài đặt</h2>
+            <p>Quản lý các API Keys cho ứng dụng của bạn</p>
+        </div>
+
+        <nav class="profile-nav">
+            <button class="profile-nav-item active" onclick="switchSettingsTab('groq', this)" type="button">
+                🤖 Groq AI
+            </button>
+            <button class="profile-nav-item" onclick="switchSettingsTab('newsapi', this)" type="button">
+                📰 NewsAPI
+            </button>
+            <button class="profile-nav-item" onclick="switchSettingsTab('reddit', this)" type="button">
+                🟠 Reddit
+            </button>
+        </nav>
+
+        <div class="profile-user-brief" style="margin-top: 0.2rem;">
+            <p style="font-size: 0.75rem;">🔒 Các key được lưu trữ an toàn trên server của bạn.</p>
+        </div>
+    </div>
+
+    <!-- ── NỘI DUNG BÊN PHẢI ── -->
+    <div class="profile-main">
+        <form method="POST" action="{{ url_for('pages.save_settings') }}">
+
+            <!-- Tab: Groq -->
+            <div class="profile-tab active" id="settings-groq">
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <h3>🤖 Groq API Key</h3>
+                        <span class="settings-badge">AI Engine</span>
+                    </div>
+                    <p class="card-desc">Groq cung cấp khả năng tóm tắt bài viết bằng AI và trả lời câu hỏi trong khung Chat. Đây là key quan trọng nhất của ứng dụng.</p>
+
+                    <div class="info-grid" style="grid-template-columns: 1fr;">
+                        <div class="info-item">
+                            <label>API Key</label>
+                            <input type="password" name="groq_key"
+                                   value="{{ keys.groq_key if keys else '' }}"
+                                   placeholder="gsk_...">
+                        </div>
+                    </div>
+                    <p class="settings-link">🔗 Lấy key tại: <a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a></p>
+                </div>
+            </div>
+
+            <!-- Tab: NewsAPI -->
+            <div class="profile-tab" id="settings-newsapi">
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <h3>📰 NewsAPI Key</h3>
+                        <span class="settings-badge">News Source</span>
+                    </div>
+                    <p class="card-desc">NewsAPI thu thập tin tức từ hàng nghìn nguồn báo chí quốc tế. Key miễn phí cho phép 100 request/ngày.</p>
+
+                    <div class="info-grid" style="grid-template-columns: 1fr;">
+                        <div class="info-item">
+                            <label>API Key</label>
+                            <input type="password" name="newsapi_key"
+                                   value="{{ keys.newsapi_key if keys else '' }}"
+                                   placeholder="abc123...">
+                        </div>
+                    </div>
+                    <p class="settings-link">🔗 Đăng ký tại: <a href="https://newsapi.org/register" target="_blank">newsapi.org/register</a></p>
+                </div>
+            </div>
+
+            <!-- Tab: Reddit -->
+            <div class="profile-tab" id="settings-reddit">
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <h3>🟠 Reddit API</h3>
+                        <span class="settings-badge">Social Feed</span>
+                    </div>
+                    <p class="card-desc">Thu thập các bài viết hot từ các subreddit về AI. Cần tạo một Reddit App (loại "script") để lấy Client ID và Secret.</p>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Client ID</label>
+                            <input type="text" name="reddit_client_id"
+                                   value="{{ keys.reddit_client_id if keys else '' }}"
+                                   placeholder="Paste từ apps.reddit.com">
+                        </div>
+                        <div class="info-item">
+                            <label>Client Secret</label>
+                            <input type="password" name="reddit_client_secret"
+                                   value="{{ keys.reddit_client_secret if keys else '' }}"
+                                   placeholder="secret_...">
+                        </div>
+                    </div>
+                    <p class="settings-link">🔗 Tạo app tại: <a href="https://www.reddit.com/prefs/apps" target="_blank">reddit.com/prefs/apps</a> (chọn "script")</p>
+                </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 1rem;">
+                <button type="submit" class="btn-save">💾 Lưu tất cả API Keys</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function switchSettingsTab(tabId, btn) {
+    document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.profile-nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('settings-' + tabId).classList.add('active');
+    btn.classList.add('active');
+}
+</script>
+{% endblock %}

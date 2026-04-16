@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI News Aggregator{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% block css %}{% endblock %}
+</head>
+<body>
+    <!-- Thanh điều hướng (Navigation Bar) -->
+    <nav class="navbar">
+        <a href="{{ url_for('pages.dashboard') }}" class="nav-brand" style="text-decoration:none;">🤖 AI News Aggregator</a>
+        <div class="nav-links">
+            {% if session.get("user") %}
+                <!-- Avatar + Dropdown Trigger -->
+                <div class="user-menu" id="userMenu">
+                    <button class="user-avatar-btn" id="avatarBtn" type="button">
+                        {% if session["user"].get("avatar") %}
+                            <img src="{{ url_for('static', filename=session['user']['avatar']) }}" alt="Avatar" class="avatar-img">
+                        {% else %}
+                            <span class="avatar-initial">{{ session["user"]["username"][0]|upper }}</span>
+                        {% endif %}
+                        <svg class="dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 10l5 5 5-5z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Panel -->
+                    <div class="dropdown-panel" id="dropdownPanel">
+                        <div class="dropdown-header">
+                            <div class="dropdown-user-info">
+                                {% if session["user"].get("avatar") %}
+                                    <img src="{{ url_for('static', filename=session['user']['avatar']) }}" alt="Avatar" class="dropdown-avatar">
+                                {% else %}
+                                    <div class="dropdown-avatar-placeholder">{{ session["user"]["username"][0]|upper }}</div>
+                                {% endif %}
+                                <div>
+                                    <div class="dropdown-username">{{ session["user"]["username"] }}</div>
+                                    <div class="dropdown-email">{{ session["user"].get("email", "") }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ url_for('pages.profile_page') }}" class="dropdown-item">
+                            👤 Hồ sơ cá nhân
+                        </a>
+                        <a href="{{ url_for('pages.dashboard') }}" class="dropdown-item">
+                            📰 Bảng tin
+                        </a>
+                        <a href="{{ url_for('pages.news_settings_page') }}" class="dropdown-item">
+                            📊 Cài đặt tin tức
+                        </a>
+                        <a href="{{ url_for('pages.settings_page') }}" class="dropdown-item">
+                            🔑 Cài đặt API Keys
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ url_for('auth.logout') }}" class="dropdown-item dropdown-item-danger">
+                            🚪 Đăng xuất
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-login">Đăng nhập</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-register">Đăng ký</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Thông báo Flash -->
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <p>🤖 AI News Aggregator — Powered by Groq AI, NewsAPI, HackerNews</p>
+    </footer>
+
+    <script>
+    // ── Dropdown Menu ──
+    const avatarBtn = document.getElementById('avatarBtn');
+    const dropdownPanel = document.getElementById('dropdownPanel');
+
+    if (avatarBtn) {
+        avatarBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownPanel.classList.toggle('open');
+        });
+    }
+
+    // Đóng dropdown khi click ra ngoài
+    document.addEventListener('click', function(e) {
+        if (dropdownPanel && !dropdownPanel.contains(e.target)) {
+            dropdownPanel.classList.remove('open');
+        }
+    });
+
+    // Cho phép link trong dropdown hoạt động bình thường (không chặn)
+    if (dropdownPanel) {
+        dropdownPanel.querySelectorAll('.dropdown-item').forEach(function(item) {
+            item.addEventListener('click', function(e) {
+                // Không stopPropagation — để <a> tự navigate
+            });
+        });
+    }
+    </script>
+</body>
+</html>

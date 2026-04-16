@@ -1,0 +1,890 @@
+/* ============================================================
+   PROFILE.CSS — GitHub Dark Theme (Tabbed Layout)
+   ============================================================ */
+
+.profile-layout {
+    display: flex;
+    gap: 1.5rem;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+/* ── SIDEBAR (CỘT TRÁI) ── */
+.profile-sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.profile-avatar-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.profile-avatar-lg {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--border);
+    margin-bottom: 0.8rem;
+}
+
+.profile-avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 auto 0.8rem auto;
+    border: 3px solid var(--border);
+}
+
+.avatar-upload-btn {
+    display: inline-block;
+    padding: 0.35rem 0.7rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.avatar-upload-btn:hover {
+    border-color: var(--text-secondary);
+}
+
+/* Thông tin ngắn */
+.profile-user-brief {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+}
+
+.profile-user-brief h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.2rem;
+    font-weight: 600;
+}
+
+.profile-user-brief p {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    margin-bottom: 0.2rem;
+}
+
+.profile-joined {
+    color: var(--text-secondary) !important;
+    font-size: 0.75rem !important;
+    margin-top: 0.4rem !important;
+}
+
+/* ── Tab Navigation (Menu bên trái) ── */
+.profile-nav {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1rem;
+    background: transparent;
+    border: none;
+    border-left: 3px solid transparent;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+    font-family: inherit;
+}
+
+.profile-nav-item:hover {
+    background: rgba(255,255,255,0.03);
+    color: var(--text-primary);
+}
+
+.profile-nav-item.active {
+    background: rgba(88, 166, 255, 0.06);
+    border-left-color: var(--accent);
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.profile-nav-item + .profile-nav-item {
+    border-top: 1px solid var(--border);
+}
+
+/* ── MAIN CONTENT (CỘT PHẢI) ── */
+.profile-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-tab {
+    display: none;
+}
+.profile-tab.active {
+    display: block;
+}
+
+.profile-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+}
+
+.profile-card h3 {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+}
+
+.profile-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-card-header h3 {
+    margin: 0;
+    border: none;
+    padding: 0;
+}
+
+.btn-edit {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    font-family: inherit;
+}
+
+.btn-edit:hover {
+    border-color: var(--text-secondary);
+}
+
+.card-desc {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-bottom: 1.2rem;
+    line-height: 1.5;
+}
+
+/* ── Info Grid (Chế độ xem) ── */
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.info-item label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.info-item span {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.info-item-full {
+    grid-column: 1 / -1;
+}
+
+/* ── Form inputs ── */
+.info-item input,
+.info-item textarea {
+    padding: 0.55rem 0.7rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    resize: vertical;
+}
+
+.info-item input:focus,
+.info-item textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+
+.profile-card .form-group {
+    margin-bottom: 1rem;
+}
+
+.profile-card .form-group label {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.profile-card .form-group input {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.profile-card .form-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+
+/* ── Form Actions ── */
+.form-actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+}
+
+.btn-save {
+    padding: 0.5rem 1rem;
+    background: #238636;
+    color: white;
+    border: 1px solid rgba(240,246,252,0.1);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: inherit;
+}
+
+.btn-save:hover {
+    background: #2ea043;
+}
+
+.btn-cancel {
+    padding: 0.5rem 1rem;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    font-family: inherit;
+}
+
+.btn-cancel:hover {
+    border-color: var(--text-secondary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profile-layout {
+        flex-direction: column;
+    }
+    .profile-sidebar {
+        width: 100%;
+    }
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Form input cho Settings ─────────────────────────────── */
+.form-input-settings {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    margin-bottom: 0.4rem;
+}
+
+.form-input-settings:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+
+/* ── Settings Page ───────────────────────────────────────── */
+.settings-badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    background: rgba(88, 166, 255, 0.1);
+    color: var(--accent);
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.settings-link {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.settings-link a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.settings-link a:hover {
+    text-decoration: underline;
+}
+
+/* ── News Settings: Source cards ─────────────────────────── */
+.settings-source-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.8rem;
+}
+
+.settings-source-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.settings-source-icon {
+    font-size: 1.5rem;
+}
+
+.settings-source-desc {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.settings-range-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.settings-range-group input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 6px;
+    background: var(--bg-tertiary);
+    border-radius: 3px;
+    outline: none;
+}
+
+.settings-range-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+}
+
+.settings-range-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 70px;
+    text-align: right;
+}
+
+/* ── Schedule Picker ─────────────────────────────────────── */
+.schedule-picker {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.schedule-time {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.schedule-time label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.schedule-select {
+    padding: 0.6rem 1rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    font-weight: 600;
+    font-family: inherit;
+    min-width: 80px;
+    cursor: pointer;
+}
+
+.schedule-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+
+.schedule-colon {
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding-bottom: 0.4rem;
+}
+
+.schedule-preview {
+    padding: 0.8rem 1rem;
+    background: rgba(88, 166, 255, 0.06);
+    border: 1px solid rgba(88, 166, 255, 0.2);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+/* ── Manual Scan ─────────────────────────────────────────── */
+.manual-scan-area {
+    text-align: center;
+    padding: 1.5rem 0;
+}
+
+.scan-status {
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.scan-icon {
+    font-size: 3rem;
+    margin-bottom: 0.8rem;
+}
+
+.scan-icon.scanning {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.scan-status p {
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+}
+
+.btn-scan {
+    padding: 0.8rem 2rem;
+    background: #238636;
+    color: white;
+    border: 1px solid rgba(240,246,252,0.1);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: inherit;
+}
+
+.btn-scan:hover {
+    background: #2ea043;
+}
+
+.btn-scan:disabled {
+    cursor: not-allowed;
+}
+
+.scan-config-summary {
+    margin: 1rem 0;
+    padding: 0.6rem 1rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+/* ── Live Log Terminal ───────────────────────────────────── */
+.scan-log-container {
+    margin-top: 1.5rem;
+    text-align: left;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.scan-log-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0.8rem;
+    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.scan-log-status {
+    font-weight: 600;
+}
+
+.scan-log-status.scanning {
+    color: var(--accent);
+}
+
+.scan-log-status.done {
+    color: #238636;
+}
+
+.scan-log {
+    background: #010409;
+    padding: 0.8rem;
+    max-height: 350px;
+    overflow-y: auto;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+.log-line {
+    padding: 0.1rem 0;
+    color: #8b949e;
+    word-break: break-all;
+}
+
+.log-line.log-success {
+    color: #3fb950;
+}
+
+.log-line.log-error {
+    color: #f85149;
+}
+
+.log-line.log-ai {
+    color: #58a6ff;
+}
+
+.log-line.log-skip {
+    color: #6e7681;
+}
+
+/* ── Badges mở rộng ─────────────────────────────────────── */
+.badge-free {
+    background: rgba(35, 134, 54, 0.1);
+    color: #3fb950;
+}
+
+.badge-key {
+    background: rgba(88, 166, 255, 0.1);
+    color: #58a6ff;
+}
+
+.settings-limit-info {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+}
+
+/* ── Groq Info Box ───────────────────────────────────────── */
+.settings-groq-info {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: rgba(88, 166, 255, 0.04);
+    border: 1px solid rgba(88, 166, 255, 0.15);
+    border-radius: 6px;
+}
+
+.settings-groq-info h4 {
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.settings-groq-info p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 0.3rem;
+}
+
+/* ── API Capacity ────────────────────────────────────────── */
+.settings-capacity {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* ── Keyword Management ──────────────────────────────────── */
+.keyword-input-area {
+    margin-bottom: 1rem;
+}
+
+.keyword-input-row {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.keyword-input-row input {
+    flex: 1;
+    padding: 0.55rem 0.8rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.keyword-input-row input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+
+.btn-keyword-add {
+    padding: 0.55rem 0.7rem;
+    background: #238636;
+    color: white;
+    border: 1px solid rgba(240,246,252,0.1);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background 0.2s;
+}
+
+.btn-keyword-add:hover { background: #2ea043; }
+
+.btn-keyword-suggest {
+    padding: 0.55rem 0.8rem;
+    background: var(--bg-tertiary);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color 0.2s;
+    font-family: inherit;
+}
+
+.btn-keyword-suggest:hover { border-color: var(--accent); }
+.btn-keyword-suggest:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Suggestions area */
+.keyword-suggestions {
+    margin-bottom: 1rem;
+    padding: 0.8rem;
+    background: rgba(88, 166, 255, 0.04);
+    border: 1px solid rgba(88, 166, 255, 0.15);
+    border-radius: 6px;
+}
+
+.suggestions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.6rem;
+}
+
+.btn-close-suggest {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.suggestions-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.suggestion-chip {
+    padding: 0.3rem 0.7rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+}
+
+.suggestion-chip:hover {
+    border-color: var(--accent);
+    background: rgba(88, 166, 255, 0.1);
+}
+
+.suggestion-chip.added {
+    background: rgba(35, 134, 54, 0.15);
+    border-color: #238636;
+    color: #3fb950;
+}
+
+/* Keywords list */
+.keywords-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+    min-height: 40px;
+}
+
+.keyword-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.5rem;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    transition: all 0.15s;
+}
+
+.keyword-chip.active {
+    background: rgba(88, 166, 255, 0.08);
+    border-color: rgba(88, 166, 255, 0.3);
+}
+
+.keyword-chip.inactive {
+    opacity: 0.5;
+}
+
+.keyword-toggle, .keyword-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.7rem;
+    padding: 0;
+    line-height: 1;
+}
+
+.keyword-delete {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.keyword-delete:hover { color: #f85149; }
+
+.keyword-text {
+    color: var(--text-primary);
+}
+
+.keywords-empty {
+    width: 100%;
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.keyword-preview {
+    padding: 0.6rem 0.8rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.keyword-preview code {
+    background: var(--bg-tertiary);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--accent);
+    word-break: break-all;
+}
+
+/* ── Keyword Sections ────────────────────────────────────── */
+.keyword-section {
+    margin-bottom: 1rem;
+}
+
+.keyword-section-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.keyword-section-count {
+    background: var(--bg-tertiary);
+    border-radius: 10px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+
+.keywords-hint {
+    width: 100%;
+    padding: 0.8rem;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    background: var(--bg-primary);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+}
+

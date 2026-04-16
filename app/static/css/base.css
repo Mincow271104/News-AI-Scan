@@ -1,0 +1,355 @@
+/* ============================================================
+   BASE.CSS — GitHub Dark Theme
+   ============================================================ */
+
+/* ── Reset & Base ──────────────────────────────────────────── */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+:root {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-card: #161b22;
+    --bg-tertiary: #21262d;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --accent: #58a6ff;
+    --accent-hover: #79c0ff;
+    --success: #3fb950;
+    --error: #f85149;
+    --warning: #d29922;
+    --border: #30363d;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+/* ── Navbar ────────────────────────────────────────────────── */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 2rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+.nav-brand {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nav-user {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* ── User Menu (Avatar + Dropdown) ─────────────────────────── */
+
+.user-menu {
+    position: relative;
+    z-index: 300;
+}
+
+.user-avatar-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.3rem;
+    border-radius: 50px;
+    transition: background 0.2s;
+}
+
+.user-avatar-btn:hover {
+    background: rgba(255,255,255,0.06);
+}
+
+.avatar-img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border);
+}
+
+.avatar-initial {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    border: 2px solid var(--border);
+}
+
+.dropdown-arrow {
+    color: var(--text-secondary);
+    transition: transform 0.2s;
+}
+
+/* ── Dropdown Panel ── */
+.dropdown-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 280px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: all 0.2s ease;
+    z-index: 200;
+    overflow: hidden;
+}
+
+.dropdown-panel.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+}
+.dropdown-overlay.open {
+    display: block;
+}
+
+.dropdown-header {
+    padding: 1rem 1.2rem;
+}
+
+.dropdown-user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.dropdown-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border);
+}
+
+.dropdown-avatar-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+}
+
+.dropdown-username {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.dropdown-email {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: var(--border);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.65rem 1.2rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: background 0.15s;
+}
+
+.dropdown-item:hover {
+    background: rgba(255,255,255,0.04);
+}
+
+.dropdown-item span {
+    font-size: 1rem;
+}
+
+.dropdown-item-danger {
+    color: var(--error);
+}
+.dropdown-item-danger:hover {
+    background: rgba(248, 81, 73, 0.08);
+}
+
+/* ── Buttons ───────────────────────────────────────────────── */
+
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: #238636;
+    color: white;
+    width: 100%;
+    padding: 0.7rem;
+    font-size: 0.95rem;
+    border: 1px solid rgba(240,246,252,0.1);
+}
+
+.btn-primary:hover {
+    background: #2ea043;
+}
+
+.btn-login {
+    background: #238636;
+    color: white;
+}
+
+.btn-register {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+}
+
+.btn-register:hover {
+    border-color: var(--text-secondary);
+}
+
+.btn-logout {
+    background: rgba(248, 81, 73, 0.1);
+    color: var(--error);
+}
+
+.btn-logout:hover {
+    background: var(--error);
+    color: white;
+}
+
+/* ── Container ─────────────────────────────────────────────── */
+
+.container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+}
+
+/* ── Alerts (Flash Messages) ───────────────────────────────── */
+
+.alert {
+    padding: 0.8rem 1.2rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    animation: slideDown 0.3s ease;
+}
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.alert-success {
+    background: rgba(63, 185, 80, 0.1);
+    border: 1px solid rgba(63, 185, 80, 0.4);
+    color: var(--success);
+}
+
+.alert-error {
+    background: rgba(248, 81, 73, 0.1);
+    border: 1px solid rgba(248, 81, 73, 0.4);
+    color: var(--error);
+}
+
+/* ── Footer ────────────────────────────────────────────────── */
+
+.footer {
+    text-align: center;
+    padding: 2rem;
+    margin-top: 3rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+/* ── Nút hành động dùng chung (Yêu thích + Ghim) ──────────── */
+
+.action-btn {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: rgba(255,255,255,0.04);
+    border-color: var(--text-secondary);
+}
+
+.action-btn.active {
+    background: rgba(88, 166, 255, 0.1);
+    border-color: var(--accent);
+}
+
+.pin-btn.active {
+    background: rgba(210, 153, 34, 0.15);
+    border-color: var(--warning);
+}
+
+.fav-btn.active {
+    background: rgba(210, 153, 34, 0.15);
+    border-color: var(--warning);
+}

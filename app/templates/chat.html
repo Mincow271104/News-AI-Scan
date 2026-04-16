@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+{% endblock %}
+
+{% block title %}Chat — {{ article.title[:50] }}{% endblock %}
+
+{% block content %}
+<style>
+    .message-bubble {
+        white-space: pre-wrap;   /* Giữ nguyên các dấu xuống dòng \n */
+        line-height: 1.6;        /* Tăng khoảng cách dòng cho dễ đọc */
+    }
+</style>
+
+<div class="chat-header-actions" style="max-width: 1400px; margin: 0 auto 1rem auto;">
+    <a href="{{ url_for('pages.dashboard') }}" class="btn-back">
+        <svg fill="currentColor" width="20" height="20" viewBox="0 0 24 24">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+        </svg> 
+        Quay lại Bảng tin
+    </a>
+</div>
+
+<div class="chat-layout">
+    
+    <!-- ── CỘT TRÁI (SIDEBAR LỊCH SỬ CHAT) ── -->
+    <div class="chat-sidebar">
+        <h3>🕒 Lịch sử trò chuyện</h3>
+        <div class="chat-list">
+            {% if recent_chats %}
+                {% for chat in recent_chats %}
+                <a href="{{ url_for('pages.chat_page', article_id=chat.id) }}" 
+                   class="chat-item {% if chat.id == article.id %}active{% endif %}">
+                    <div class="chat-item-title">{{ chat.title }}</div>
+                    <div class="chat-item-time">{{ chat.last_chat.strftime('%H:%M %d/%m') if chat.last_chat else '' }}</div>
+                </a>
+                {% endfor %}
+            {% else %}
+                <p class="chat-item-time" style="padding: 1rem;">Bạn chưa có cuộc trò chuyện nào khác.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ── CỘT PHẢI (KHUNG CHAT CHÍNH) ── -->
+    <div class="chat-main">
+        <div class="chat-container">
+            
+            <!-- Thông tin bài viết đang chat -->
+            <div class="chat-article-info">
+                <h3>💬 Đang thảo luận về:</h3>
+                <p class="chat-article-title"><a href="{{ article.url }}" target="_blank" style="color: inherit; text-decoration: none;">{{ article.title }}</a></p>
+                <p class="chat-article-meta">
+                    {{ article.source }} · 🔥 {{ article.ai_impact }}/10
+                </p>
+                <div class="article-actions" style="border-top: none; padding-top: 0; margin-top: 0.5rem; justify-content: flex-start;">
+                    <button class="action-btn pin-btn {% if article.is_pinned %}active{% endif %}"
+                            onclick="togglePin({{ article.id }}, this)"
+                            title="{% if article.is_pinned %}Bỏ ghim{% else %}Ghim lên đầu{% endif %}">
+                        📌
+                    </button>
+                    <button class="action-btn fav-btn {% if article.is_favorite %}active{% endif %}"
+                            onclick="toggleFav({{ article.id }}, this)"
+                            title="{% if article.is_favorite %}Bỏ yêu thích{% else %}Yêu thích{% endif %}">
+                        {% if article.is_favorite %}⭐{% else %}☆{% endif %}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khung tin nhắn -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Lịch sử chat cũ -->
+                {% for msg in history %}
+                <div class="message message-{{ msg.role }}">
+                    <span class="message-icon">{{ '🤖' if msg.role == 'assistant' else '👤' }}</span>
+                    <div class="message-bubble">{{ msg.content }}</div>
+                </div>
+                {% endfor %}
+
+                <!-- Nếu chưa có lịch sử → AI chào -->
+                {% if not history %}
+                <div class="message message-assistant">
+                    <span class="message-icon">🤖</span>
+                    <div class="message-bubble">Xin chào! Tôi đã đọc bài "<strong>{{ article.title[:80] }}...</strong>". Bạn muốn hỏi gì về bài viết này?</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Ô nhập tin nhắn -->
+            <div class="chat-input-area">
+                <input type="text" id="userInput"
+                       placeholder="Hỏi AI về bài viết này..."
+                       onkeydown="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()" id="sendBtn">Gửi 🚀</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// Tự cuộn chat xuống dưới cùng khi load trang
+window.onload = function() {
+    const chatMessages = document.getElementById('chatMessages');
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+};
+
+// ── Yêu thích (không reload) ────────────────────────
+async function toggleFav(articleId, btn) {
+    const res = await fetch(`/api/favorite/${articleId}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+        btn.textContent = data.is_favorite ? '⭐' : '☆';
+        btn.classList.toggle('active', data.is_favorite);
+    }
+}
+
+// ── Ghim (không reload, vì đang ở trang chat) ───────
+async function togglePin(articleId, btn) {
+    const res = await fetch(`/api/pin/${articleId}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+        btn.classList.toggle('active', data.is_pinned);
+    }
+}
+
+async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    // 1. Hiển thị tin nhắn user ngay lập tức
+    appendMessage('user', message);
+    input.value = '';
+
+    // 2. Hiển thị "đang gõ..." (loading)
+    const typingDiv = appendMessage('assistant', '⏳ Đang suy nghĩ...');
+
+    // 3. Gọi API
+    try {
+        const res = await fetch('/api/chat/{{ article.id }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ message: message })
+        });
+        const data = await res.json();
+
+        // 4. Thay "đang gõ..." bằng câu trả lời thật
+        typingDiv.querySelector('.message-bubble').textContent = data.reply || data.error;
+    } catch (err) {
+        typingDiv.querySelector('.message-bubble').textContent = '❌ Lỗi kết nối. Thử lại!';
+    }
+}
+
+function appendMessage(role, content) {
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'message message-' + role;
+    div.innerHTML =
+        '<span class="message-icon">' + (role === 'assistant' ? '🤖' : '👤') + '</span>' +
+        '<div class="message-bubble">' + content + '</div>';
+    container.appendChild(div);
+    // Tự cuộn xuống tin nhắn mới nhất
+    container.scrollTop = container.scrollHeight;
+    return div;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block title %}Hồ sơ cá nhân{% endblock %}
+
+{% block content %}
+<div class="profile-layout">
+
+    <!-- ── CỘT BÊN TRÁI (SIDEBAR) ── -->
+    <div class="profile-sidebar">
+        <!-- Avatar + Thông tin nhanh -->
+        <div class="profile-avatar-section">
+            {% if profile.avatar %}
+                <img src="{{ url_for('static', filename=profile.avatar) }}" alt="Avatar" class="profile-avatar-lg">
+            {% else %}
+                <div class="profile-avatar-placeholder">{{ profile.username[0]|upper }}</div>
+            {% endif %}
+            <form method="POST" action="{{ url_for('pages.upload_avatar') }}" enctype="multipart/form-data">
+                <label class="avatar-upload-btn">
+                    📷 Đổi ảnh
+                    <input type="file" name="avatar" accept="image/*" onchange="this.form.submit()" hidden>
+                </label>
+            </form>
+        </div>
+
+        <div class="profile-user-brief">
+            <h2>{{ profile.username }}</h2>
+            <p>{{ profile.email }}</p>
+            {% if profile.phone %}
+                <p>📱 {{ profile.phone }}</p>
+            {% endif %}
+            <p class="profile-joined">📅 Tham gia: {{ profile.created_at.strftime('%d/%m/%Y') if profile.created_at else 'N/A' }}</p>
+        </div>
+
+        <!-- Tab Menu -->
+        <nav class="profile-nav">
+            <button class="profile-nav-item active" onclick="switchTab('info', this)" type="button">
+                📋 Thông tin cá nhân
+            </button>
+            <button class="profile-nav-item" onclick="switchTab('password', this)" type="button">
+                🔒 Đổi mật khẩu
+            </button>
+        </nav>
+    </div>
+
+    <!-- ── CỘT BÊN PHẢI (NỘI DUNG TAB) ── -->
+    <div class="profile-main">
+
+        <!-- TAB 1: Thông tin (mặc định) -->
+        <div class="profile-tab active" id="tab-info">
+            <div class="profile-card">
+                <div class="profile-card-header">
+                    <h3>📋 Thông tin cá nhân</h3>
+                    <button class="btn-edit" onclick="toggleEdit()" id="btnEdit" type="button">✏️ Chỉnh sửa</button>
+                </div>
+
+                <!-- Chế độ XEM (mặc định) -->
+                <div id="viewMode">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Tên hiển thị</label>
+                            <span>{{ profile.username }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Email</label>
+                            <span>{{ profile.email }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Số điện thoại</label>
+                            <span>{{ profile.phone or '—' }}</span>
+                        </div>
+                        <div class="info-item info-item-full">
+                            <label>Giới thiệu</label>
+                            <span>{{ profile.bio or '—' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chế độ SỬA (ẩn mặc định) -->
+                <div id="editMode" style="display: none;">
+                    <form method="POST" action="{{ url_for('pages.update_profile') }}">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label for="edit-username">Tên hiển thị</label>
+                                <input type="text" id="edit-username" name="username" value="{{ profile.username }}" required>
+                            </div>
+                            <div class="info-item">
+                                <label for="edit-email">Email</label>
+                                <input type="email" id="edit-email" name="email" value="{{ profile.email }}" required>
+                            </div>
+                            <div class="info-item">
+                                <label for="edit-phone">Số điện thoại</label>
+                                <input type="tel" id="edit-phone" name="phone" value="{{ profile.phone or '' }}" placeholder="0912 345 678">
+                            </div>
+                            <div class="info-item info-item-full">
+                                <label for="edit-bio">Giới thiệu</label>
+                                <textarea id="edit-bio" name="bio" rows="3" placeholder="Viết gì đó về bạn...">{{ profile.bio or '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-save">💾 Lưu thay đổi</button>
+                            <button type="button" class="btn-cancel" onclick="toggleEdit()">Hủy</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Đổi mật khẩu -->
+        <div class="profile-tab" id="tab-password">
+            <div class="profile-card">
+                <h3>🔒 Đổi mật khẩu</h3>
+                <p class="card-desc">Để bảo mật, bạn cần nhập mật khẩu hiện tại trước khi đổi sang mật khẩu mới.</p>
+                <form method="POST" action="{{ url_for('pages.change_password_route') }}">
+                    <div class="form-group">
+                        <label>Mật khẩu hiện tại</label>
+                        <input type="password" name="old_password" required placeholder="Nhập mật khẩu cũ">
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu mới</label>
+                        <input type="password" name="new_password" required placeholder="Tối thiểu 6 ký tự">
+                    </div>
+                    <div class="form-group">
+                        <label>Xác nhận mật khẩu mới</label>
+                        <input type="password" name="confirm_password" required placeholder="Nhập lại mật khẩu mới">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">🔑 Đổi mật khẩu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// ── Chuyển tab ──
+function switchTab(tabId, btn) {
+    // Ẩn tất cả tab
+    document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.profile-nav-item').forEach(b => b.classList.remove('active'));
+
+    // Hiện tab được chọn
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+
+    // Reset edit mode khi chuyển tab
+    const viewMode = document.getElementById('viewMode');
+    const editMode = document.getElementById('editMode');
+    if (viewMode && editMode) {
+        viewMode.style.display = '';
+        editMode.style.display = 'none';
+        document.getElementById('btnEdit').textContent = '✏️ Chỉnh sửa';
+    }
+}
+
+// ── Toggle chế độ Xem / Sửa ──
+function toggleEdit() {
+    const viewMode = document.getElementById('viewMode');
+    const editMode = document.getElementById('editMode');
+    const btn = document.getElementById('btnEdit');
+
+    if (editMode.style.display === 'none') {
+        viewMode.style.display = 'none';
+        editMode.style.display = '';
+        btn.textContent = '❌ Hủy';
+    } else {
+        viewMode.style.display = '';
+        editMode.style.display = 'none';
+        btn.textContent = '✏️ Chỉnh sửa';
+    }
+}
+</script>
+{% endblock %}

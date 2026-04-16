@@ -1,0 +1,12 @@
+flask==3.1.1
+flask-cors==5.0.1
+mysql-connector-python==9.3.0
+groq==1.1.2
+requests==2.33.1
+python-dotenv==1.0.1
+praw==7.8.1              # ← MỚI: Reddit API wrapper
+feedparser==6.0.11        # ← MỚI: Parse RSS/Atom feed (arXiv)
+beautifulsoup4==4.12.3    # ← MỚI: Scrape HTML (GitHub Trending)
+cryptography==44.0.0      # ← MỚI: Mã hóa API key
+apscheduler==3.11.0       # ← MỚI: Lập lịch tự động
+gunicorn==23.0.0           # ← MỚI: Production server (Linux)

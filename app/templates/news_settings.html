@@ -1,0 +1,525 @@
+{% extends "base.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block title %}Cài đặt tin tức{% endblock %}
+
+{% block content %}
+<div class="profile-layout" style="max-width: 960px;">
+
+    <!-- ── SIDEBAR ── -->
+    <div class="profile-sidebar">
+        <div class="profile-user-brief">
+            <h2>📊 Cài đặt tin tức</h2>
+            <p>Tùy chỉnh nguồn, keyword và lịch quét</p>
+        </div>
+
+        <nav class="profile-nav">
+            <button class="profile-nav-item active" onclick="switchNewsTab('keywords', this)" type="button">
+                🔑 Từ khóa
+            </button>
+            <button class="profile-nav-item" onclick="switchNewsTab('limits', this)" type="button">
+                📊 Số lượng tin
+            </button>
+            <button class="profile-nav-item" onclick="switchNewsTab('schedule', this)" type="button">
+                ⏰ Lịch quét
+            </button>
+            <button class="profile-nav-item" onclick="switchNewsTab('manual', this)" type="button">
+                🚀 Quét thủ công
+            </button>
+        </nav>
+
+        <div class="profile-user-brief" style="margin-top: 0.2rem;">
+            <p style="font-size: 0.75rem;">
+                Tổng tin mỗi lần quét: <strong id="totalCount">{{ settings.github_limit + settings.newsapi_limit + settings.arxiv_limit + settings.get('gnews_limit', 20) + settings.get('bing_limit', 20) }}</strong> bài
+            </p>
+            <p style="font-size: 0.75rem;">
+                ⏰ Lịch quét: <strong>{{ '%02d' | format(settings.scan_hour) }}:{{ '%02d' | format(settings.scan_minute) }}</strong> mỗi ngày
+            </p>
+            <p style="font-size: 0.75rem;">
+                🔑 Keywords active: <strong>{{ keywords | selectattr('is_active') | list | length }}</strong>/{{ keywords | length }}
+            </p>
+        </div>
+    </div>
+
+    <!-- ── NỘI DUNG ── -->
+    <div class="profile-main">
+
+        <!-- Tab 0: Từ khóa (MẶC ĐỊNH) -->
+        <div class="profile-tab active" id="news-keywords">
+            <div class="profile-card">
+                <h3>🔑 Quản lý từ khóa tìm kiếm</h3>
+                <p class="card-desc">Nhập chủ đề → AI gợi ý keywords → nhấn để lưu vào <strong>Thư viện</strong>. Khi muốn tìm tin, bật 🟢 để đưa keyword vào bộ tìm kiếm. Nhấn Enter để thêm trực tiếp vào bộ tìm.</p>
+
+                <!-- Input + Buttons -->
+                <div class="keyword-input-area">
+                    <div class="keyword-input-row">
+                        <input type="text" id="keywordInput" placeholder="Nhập chủ đề... VD: AI, bóng đá, crypto"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault();addKeywordDirect();}">
+                        <button type="button" class="btn-keyword-add" onclick="addKeywordDirect()" title="Thêm vào bộ tìm">
+                            ➕ Thêm
+                        </button>
+                        <button type="button" class="btn-keyword-suggest" onclick="suggestKeywords()" id="btnSuggest">
+                            🤖 Gợi ý
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Suggestions (ẩn mặc định) -->
+                <div class="keyword-suggestions" id="suggestionsArea" style="display: none;">
+                    <div class="suggestions-header">
+                        <span>💡 AI gợi ý — nhấn để lưu vào <strong>Thư viện</strong>:</span>
+                        <button type="button" class="btn-close-suggest" onclick="document.getElementById('suggestionsArea').style.display='none'">✕</button>
+                    </div>
+                    <div class="suggestions-chips" id="suggestionsChips"></div>
+                </div>
+
+                <!-- Bộ tìm kiếm (Active keywords) -->
+                <div class="keyword-section">
+                    <div class="keyword-section-title">🟢 Bộ tìm kiếm <span class="keyword-section-count" id="activeCount">{{ keywords | selectattr('is_active') | list | length }}</span></div>
+                    <div class="keywords-list" id="activeList">
+                        {% set active_kws = keywords | selectattr('is_active') | list %}
+                        {% if active_kws %}
+                            {% for kw in active_kws %}
+                            <div class="keyword-chip active" id="kw-{{ kw.id }}" data-keyword="{{ kw.keyword }}" data-active="1">
+                                <button class="keyword-toggle" onclick="toggleKeyword({{ kw.id }}, this)" title="Tắt — chuyển về thư viện">🟢</button>
+                                <span class="keyword-text">{{ kw.keyword }}</span>
+                                <button class="keyword-delete" onclick="deleteKeyword({{ kw.id }})" title="Xóa vĩnh viễn">✕</button>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="keywords-hint" id="activeHint">Chưa có keyword nào. Nhập ở trên hoặc bật 🟢 từ Thư viện.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Thư viện (Inactive keywords) -->
+                <div class="keyword-section">
+                    <div class="keyword-section-title">📚 Thư viện <span class="keyword-section-count" id="savedCount">{{ keywords | rejectattr('is_active') | list | length }}</span></div>
+                    <div class="keywords-list" id="savedList">
+                        {% set saved_kws = keywords | rejectattr('is_active') | list %}
+                        {% if saved_kws %}
+                            {% for kw in saved_kws %}
+                            <div class="keyword-chip inactive" id="kw-{{ kw.id }}" data-keyword="{{ kw.keyword }}" data-active="0">
+                                <button class="keyword-toggle" onclick="toggleKeyword({{ kw.id }}, this)" title="Bật — đưa vào bộ tìm">⚪</button>
+                                <span class="keyword-text">{{ kw.keyword }}</span>
+                                <button class="keyword-delete" onclick="deleteKeyword({{ kw.id }})" title="Xóa vĩnh viễn">✕</button>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="keywords-hint" id="savedHint">Nhấn 🤖 Gợi ý để AI đề xuất keywords vào đây.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Query Preview -->
+                <div class="keyword-preview" id="queryPreview">
+                    <strong>🔍 Query hiện tại:</strong>
+                    <code id="queryText">{% if keywords | selectattr('is_active') | list | length > 0 %}{{ keywords | selectattr('is_active') | map(attribute='keyword') | join(' OR ') }}{% else %}(mặc định: AI keywords){% endif %}</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 1: Số lượng tin -->
+        <div class="profile-tab" id="news-limits">
+            <div class="profile-card">
+                <h3>📊 Số lượng tin lấy từ mỗi nguồn</h3>
+                <p class="card-desc">Tùy chỉnh số lượng bài viết lấy từ mỗi nguồn. Giới hạn tối đa phụ thuộc loại API.</p>
+
+                <form method="POST" action="{{ url_for('pages.save_news_settings') }}">
+                    <div class="settings-source-card">
+                        <div class="settings-source-header">
+                            <span class="settings-source-icon">🐱</span>
+                            <div style="flex: 1;">
+                                <strong>GitHub Trending</strong>
+                                <div class="settings-source-desc">Repos đang hot trên GitHub</div>
+                            </div>
+                            <span class="settings-badge badge-free">Miễn phí</span>
+                            <span class="settings-limit-info">Max: 30 repos</span>
+                        </div>
+                        <div class="settings-range-group">
+                            <input type="range" name="github_limit" id="github_range" min="0" max="30" value="{{ settings.github_limit }}"
+                                   oninput="updateRangeLabel(this, ' repos'); updateTotal();">
+                            <span class="settings-range-value">{{ settings.github_limit }} repos</span>
+                        </div>
+                        <p class="settings-capacity">🟢 Scrape trực tiếp, không cần key. Giới hạn ~30 repos/trang trending.</p>
+                    </div>
+
+                    <div class="settings-source-card">
+                        <div class="settings-source-header">
+                            <span class="settings-source-icon">📰</span>
+                            <div style="flex: 1;">
+                                <strong>NewsAPI</strong>
+                                <div class="settings-source-desc">Tin tức từ hàng nghìn nguồn báo chí</div>
+                            </div>
+                            <span class="settings-badge badge-key">API Key</span>
+                            <span class="settings-limit-info">Max: 100 bài</span>
+                        </div>
+                        <div class="settings-range-group">
+                            <input type="range" name="newsapi_limit" id="newsapi_range" min="0" max="100" value="{{ settings.newsapi_limit }}"
+                                   oninput="updateRangeLabel(this, ' bài'); updateTotal();">
+                            <span class="settings-range-value">{{ settings.newsapi_limit }} bài</span>
+                        </div>
+                        <p class="settings-capacity">🔵 Free plan: 100 bài/request, 100 request/ngày.</p>
+                    </div>
+
+                    <div class="settings-source-card">
+                        <div class="settings-source-header">
+                            <span class="settings-source-icon">📄</span>
+                            <div style="flex: 1;">
+                                <strong>arXiv Papers</strong>
+                                <div class="settings-source-desc">Nghiên cứu mới nhất</div>
+                            </div>
+                            <span class="settings-badge badge-free">Miễn phí</span>
+                            <span class="settings-limit-info">Max: 30 papers</span>
+                        </div>
+                        <div class="settings-range-group">
+                            <input type="range" name="arxiv_limit" id="arxiv_range" min="0" max="30" value="{{ settings.arxiv_limit }}"
+                                   oninput="updateRangeLabel(this, ' papers'); updateTotal();">
+                            <span class="settings-range-value">{{ settings.arxiv_limit }} papers</span>
+                        </div>
+                        <p class="settings-capacity">🟢 Hoàn toàn miễn phí, không cần key.</p>
+                    </div>
+
+                    <div class="settings-source-card">
+                        <div class="settings-source-header">
+                            <span class="settings-source-icon">🌐</span>
+                            <div style="flex: 1;">
+                                <strong>Google News</strong>
+                                <div class="settings-source-desc">Tin tức đa lĩnh vực (Vpop, Bóng đá, Giải trí...)</div>
+                            </div>
+                            <span class="settings-badge badge-free">Miễn phí</span>
+                            <span class="settings-limit-info">Max: 50 bài</span>
+                        </div>
+                        <div class="settings-range-group">
+                            <input type="range" name="gnews_limit" id="gnews_range" min="0" max="50" value="{{ settings.get('gnews_limit', 20) }}"
+                                   oninput="updateRangeLabel(this, ' bài'); updateTotal();">
+                            <span class="settings-range-value">{{ settings.get('gnews_limit', 20) }} bài</span>
+                        </div>
+                        <p class="settings-capacity">🟢 Hoàn toàn miễn phí, không cần key. Hỗ trợ tiếng Việt.</p>
+                    </div>
+
+                    <div class="settings-source-card">
+                        <div class="settings-source-header">
+                            <span class="settings-source-icon">🟦</span>
+                            <div style="flex: 1;">
+                                <strong>Bing News</strong>
+                                <div class="settings-source-desc">Đa dạng tin tức Việt Nam & Quốc tế</div>
+                            </div>
+                            <span class="settings-badge badge-free">Miễn phí</span>
+                            <span class="settings-limit-info">Max: 50 bài</span>
+                        </div>
+                        <div class="settings-range-group">
+                            <input type="range" name="bing_limit" id="bing_range" min="0" max="50" value="{{ settings.get('bing_limit', 20) }}"
+                                   oninput="updateRangeLabel(this, ' bài'); updateTotal();">
+                            <span class="settings-range-value">{{ settings.get('bing_limit', 20) }} bài</span>
+                        </div>
+                        <p class="settings-capacity">🟢 Hoàn toàn miễn phí, không cần key. Đồng bộ từ Bing.</p>
+                    </div>
+
+                    <div class="settings-groq-info">
+                        <h4>🤖 Năng lực xử lý AI (Groq)</h4>
+                        <p>Mỗi bài cần 1 lần gọi Groq AI tóm tắt. Free plan: ~30 req/phút, ~14,400 req/ngày.</p>
+                        <p>Cấu hình hiện tại (<strong id="groqTotal">{{ settings.github_limit + settings.newsapi_limit + settings.arxiv_limit + settings.get('gnews_limit', 20) + settings.get('bing_limit', 20) }}</strong> bài), ước tính: <strong id="groqTime">~{{ ((settings.github_limit + settings.newsapi_limit + settings.arxiv_limit + settings.get('gnews_limit', 20) + settings.get('bing_limit', 20)) * 3 / 60) | round(1) }} phút</strong></p>
+                    </div>
+
+                    <input type="hidden" name="scan_hour" value="{{ settings.scan_hour }}">
+                    <input type="hidden" name="scan_minute" value="{{ settings.scan_minute }}">
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">💾 Lưu cài đặt</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab 2: Lịch quét -->
+        <div class="profile-tab" id="news-schedule">
+            <div class="profile-card">
+                <h3>⏰ Lịch quét tự động</h3>
+                <p class="card-desc">Chọn thời gian quét tin tự động mỗi ngày.</p>
+                <form method="POST" action="{{ url_for('pages.save_news_settings') }}">
+                    <div class="schedule-picker">
+                        <div class="schedule-time">
+                            <label>Giờ</label>
+                            <select name="scan_hour" class="schedule-select">
+                                {% for h in range(24) %}
+                                <option value="{{ h }}" {% if settings.scan_hour == h %}selected{% endif %}>{{ '%02d' | format(h) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <span class="schedule-colon">:</span>
+                        <div class="schedule-time">
+                            <label>Phút</label>
+                            <select name="scan_minute" class="schedule-select">
+                                {% for m in [0, 15, 30, 45] %}
+                                <option value="{{ m }}" {% if settings.scan_minute == m %}selected{% endif %}>{{ '%02d' | format(m) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="schedule-preview">
+                        🕐 Lịch quét hiện tại: <strong>{{ '%02d' | format(settings.scan_hour) }}:{{ '%02d' | format(settings.scan_minute) }}</strong> mỗi ngày
+                    </div>
+                    <input type="hidden" name="github_limit" value="{{ settings.github_limit }}">
+                    <input type="hidden" name="newsapi_limit" value="{{ settings.newsapi_limit }}">
+                    <input type="hidden" name="arxiv_limit" value="{{ settings.arxiv_limit }}">
+                    <input type="hidden" name="gnews_limit" value="{{ settings.get('gnews_limit', 20) }}">
+                    <input type="hidden" name="bing_limit" value="{{ settings.get('bing_limit', 20) }}">
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">⏰ Cập nhật lịch quét</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab 3: Quét thủ công -->
+        <div class="profile-tab" id="news-manual">
+            <div class="profile-card">
+                <h3>🚀 Quét tin tức thủ công</h3>
+                <p class="card-desc">Quét tin ngay dựa trên keywords và số lượng tin đã cấu hình. Log hiển thị real-time.</p>
+                <div class="manual-scan-area">
+                    <button type="button" class="btn-scan" id="btnScan" onclick="startScan()">
+                        🚀 Quét tin tức ngay
+                    </button>
+                    <div class="scan-config-summary">
+                        📊 GitHub: <strong>{{ settings.github_limit }}</strong> &nbsp;|&nbsp;
+                        📰 News: <strong>{{ settings.newsapi_limit }}</strong> &nbsp;|&nbsp;
+                        📄 arXiv: <strong>{{ settings.arxiv_limit }}</strong> &nbsp;|&nbsp;
+                        🌐 GNews: <strong>{{ settings.get('gnews_limit', 20) }}</strong> &nbsp;|&nbsp;
+                        🟦 Bing: <strong>{{ settings.get('bing_limit', 20) }}</strong> &nbsp;|&nbsp;
+                        🔑 Keywords: <strong>{{ keywords | selectattr('is_active') | list | length }}</strong> active
+                    </div>
+                    <div class="scan-log-container" id="logContainer" style="display: none;">
+                        <div class="scan-log-header">
+                            <span>📋 Log quét tin tức</span>
+                            <span class="scan-log-status" id="logStatus">Đang quét...</span>
+                        </div>
+                        <div class="scan-log" id="scanLog"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function switchNewsTab(tabId, btn) {
+    document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.profile-nav-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('news-' + tabId).classList.add('active');
+    btn.classList.add('active');
+}
+function updateRangeLabel(input, suffix) {
+    input.nextElementSibling.textContent = input.value + suffix;
+}
+function updateTotal() {
+    const g = parseInt(document.getElementById('github_range').value) || 0;
+    const n = parseInt(document.getElementById('newsapi_range').value) || 0;
+    const a = parseInt(document.getElementById('arxiv_range').value) || 0;
+    const gn = parseInt(document.getElementById('gnews_range').value) || 0;
+    const bn = parseInt(document.getElementById('bing_range').value) || 0;
+    const total = g + n + a + gn + bn;
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('groqTotal').textContent = total;
+    document.getElementById('groqTime').textContent = '~' + (total * 3 / 60).toFixed(1) + ' phút';
+}
+
+// ── Keyword functions ──────────────────────────────────────
+
+function updateQueryPreview() {
+    // Đọc tất cả active chips
+    const activeChips = document.querySelectorAll('#activeList .keyword-chip');
+    const keywords = [];
+    activeChips.forEach(c => {
+        const text = c.querySelector('.keyword-text');
+        if (text) keywords.push(text.textContent);
+    });
+    
+    const queryText = document.getElementById('queryText');
+    const activeCount = document.getElementById('activeCount');
+    const savedCount = document.getElementById('savedCount');
+    
+    queryText.textContent = keywords.length > 0 ? keywords.join(' OR ') : '(mặc định: AI keywords)';
+    activeCount.textContent = document.querySelectorAll('#activeList .keyword-chip').length;
+    savedCount.textContent = document.querySelectorAll('#savedList .keyword-chip').length;
+}
+
+function addKeywordDirect() {
+    const input = document.getElementById('keywordInput');
+    const keyword = input.value.trim();
+    if (!keyword) return;
+    input.value = '';
+    
+    // Enter → thêm trực tiếp vào bộ tìm (is_active = true)
+    fetch('/keywords/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keyword: keyword, is_active: true })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            input.style.borderColor = '#f85149';
+            setTimeout(() => input.style.borderColor = '', 1500);
+        }
+    });
+}
+
+async function suggestKeywords() {
+    const input = document.getElementById('keywordInput');
+    const topic = input.value.trim();
+    if (!topic) { input.focus(); return; }
+    
+    const btn = document.getElementById('btnSuggest');
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang nghĩ...';
+    
+    try {
+        const res = await fetch('/keywords/suggest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic: topic })
+        });
+        const data = await res.json();
+        
+        if (data.success && data.keywords.length > 0) {
+            const area = document.getElementById('suggestionsArea');
+            const chips = document.getElementById('suggestionsChips');
+            chips.innerHTML = '';
+            
+            data.keywords.forEach(kw => {
+                const chip = document.createElement('button');
+                chip.className = 'suggestion-chip';
+                chip.textContent = '+ ' + kw;
+                chip.onclick = () => {
+                    // Gợi ý → lưu vào THƯ VIỆN (is_active = false)
+                    fetch('/keywords/add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ keyword: kw, is_active: false })
+                    }).then(r => r.json()).then(d => {
+                        if (d.success) {
+                            chip.classList.add('added');
+                            chip.textContent = '✓ ' + kw;
+                            chip.disabled = true;
+                            // Reload để hiện trong thư viện
+                            setTimeout(() => location.reload(), 500);
+                        }
+                    });
+                };
+                chips.appendChild(chip);
+            });
+            area.style.display = 'block';
+        }
+    } catch (e) {
+        console.error(e);
+    }
+    
+    btn.disabled = false;
+    btn.textContent = '🤖 Gợi ý';
+}
+
+async function toggleKeyword(id, btn) {
+    const res = await fetch(`/keywords/toggle/${id}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+        const chip = document.getElementById('kw-' + id);
+        if (data.is_active) {
+            // Chuyển từ Thư viện → Bộ tìm kiếm
+            chip.classList.remove('inactive');
+            chip.classList.add('active');
+            chip.dataset.active = '1';
+            btn.textContent = '🟢';
+            btn.title = 'Tắt — chuyển về thư viện';
+            document.getElementById('activeList').appendChild(chip);
+            // Xóa hint nếu có
+            const hint = document.getElementById('activeHint');
+            if (hint) hint.remove();
+        } else {
+            // Chuyển từ Bộ tìm kiếm → Thư viện
+            chip.classList.remove('active');
+            chip.classList.add('inactive');
+            chip.dataset.active = '0';
+            btn.textContent = '⚪';
+            btn.title = 'Bật — đưa vào bộ tìm';
+            document.getElementById('savedList').appendChild(chip);
+            // Xóa hint nếu có
+            const hint = document.getElementById('savedHint');
+            if (hint) hint.remove();
+        }
+        updateQueryPreview();
+    }
+}
+
+async function deleteKeyword(id) {
+    const res = await fetch(`/keywords/delete/${id}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+        document.getElementById('kw-' + id).remove();
+        updateQueryPreview();
+    }
+}
+
+// ── Scan functions ─────────────────────────────────────────
+
+function startScan() {
+    const btn = document.getElementById('btnScan');
+    const logContainer = document.getElementById('logContainer');
+    const scanLog = document.getElementById('scanLog');
+    const logStatus = document.getElementById('logStatus');
+    btn.disabled = true; btn.textContent = '⏳ Đang quét...'; btn.style.opacity = '0.6';
+    logContainer.style.display = 'block'; scanLog.innerHTML = '';
+    logStatus.textContent = 'Đang quét...'; logStatus.className = 'scan-log-status scanning';
+
+    fetch('/news-settings/scan-now', { method: 'POST' })
+        .then(response => {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            function read() {
+                reader.read().then(({ done, value }) => {
+                    if (done) { finishScan(); return; }
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    lines.forEach(line => {
+                        if (line.startsWith('data: ')) {
+                            const msg = line.substring(6);
+                            if (msg === '__DONE__') { finishScan(); return; }
+                            addLogLine(msg);
+                        }
+                    });
+                    read();
+                });
+            }
+            read();
+        })
+        .catch(err => { addLogLine('❌ Lỗi: ' + err.message); finishScan(); });
+}
+function addLogLine(msg) {
+    const scanLog = document.getElementById('scanLog');
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    if (msg.includes('✅')) line.classList.add('log-success');
+    else if (msg.includes('❌') || msg.includes('⚠️')) line.classList.add('log-error');
+    else if (msg.includes('🤖')) line.classList.add('log-ai');
+    else if (msg.includes('⏭️')) line.classList.add('log-skip');
+    line.textContent = msg;
+    scanLog.appendChild(line);
+    scanLog.scrollTop = scanLog.scrollHeight;
+}
+function finishScan() {
+    const btn = document.getElementById('btnScan');
+    const logStatus = document.getElementById('logStatus');
+    btn.disabled = false; btn.style.opacity = '1'; btn.textContent = '🚀 Quét lại';
+    logStatus.textContent = '✅ Hoàn thành!'; logStatus.className = 'scan-log-status done';
+    addLogLine('────────────────────────────');
+    addLogLine('✅ Quét hoàn tất! Vào Dashboard để xem tin mới.');
+}
+</script>
+{% endblock %}

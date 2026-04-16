@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block title %}Dashboard — AI News{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+    <!-- ── Thanh lọc nguồn (Tab chính) ────────────────── -->
+    <div class="source-tabs" style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{{ url_for('pages.dashboard', source='newsapi', period=current_period) }}"
+           class="filter-btn {% if current_source == 'newsapi' %}active{% endif %}">
+            📰 News
+        </a>
+        <a href="{{ url_for('pages.dashboard', source='github', period=current_period) }}"
+           class="filter-btn {% if current_source == 'github' %}active{% endif %}">
+            🐱 GitHub
+        </a>
+        <a href="{{ url_for('pages.dashboard', source='arxiv', period=current_period) }}"
+           class="filter-btn {% if current_source == 'arxiv' %}active{% endif %}">
+            📄 arXiv
+        </a>
+        <a href="{{ url_for('pages.dashboard', source='gnews', period=current_period) }}"
+           class="filter-btn {% if current_source == 'gnews' %}active{% endif %}">
+            🌐 Google News
+        </a>
+        <a href="{{ url_for('pages.dashboard', source='bingnews', period=current_period) }}"
+           class="filter-btn {% if current_source == 'bingnews' %}active{% endif %}">
+            🟦 Bing News
+        </a>
+        <a href="#" class="filter-btn" style="opacity: 0.5; cursor: not-allowed;" title="Đang chờ Reddit duyệt API">🟠 Reddit</a>
+    </div>
+
+    <!-- ── Thanh lọc thời gian ────────────────────────── -->
+    <div class="filter-bar">
+        <span class="filter-label">📅 Lọc theo:</span>
+        <div class="filter-buttons">
+            <a href="{{ url_for('pages.dashboard', source=current_source) }}"
+               class="filter-btn {% if not request.args.get('period') %}active{% endif %}">
+                Tất cả
+            </a>
+            <a href="{{ url_for('pages.dashboard', period='today', source=current_source) }}"
+               class="filter-btn {% if request.args.get('period') == 'today' %}active{% endif %}">
+                Hôm nay
+            </a>
+            <a href="{{ url_for('pages.dashboard', period='week', source=current_source) }}"
+               class="filter-btn {% if request.args.get('period') == 'week' %}active{% endif %}">
+                7 ngày
+            </a>
+            <a href="{{ url_for('pages.dashboard', period='month', source=current_source) }}"
+               class="filter-btn {% if request.args.get('period') == 'month' %}active{% endif %}">
+                30 ngày
+            </a>
+        </div>
+    </div>
+
+    <!-- Phần thống kê -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-number">{{ stats.get("total_articles", 0) }}</span>
+            <span class="stat-label">Tổng bài viết</span>
+        </div>
+        {% if stats.get("by_topic") %}
+            {% for topic_stat in stats["by_topic"] %}
+            <a href="{{ url_for('pages.dashboard', topic=topic_stat['topic'], source=current_source, period=current_period) }}" class="stat-item" style="text-decoration: none; display: flex; flex-direction: column;">
+                <span class="stat-number">{{ topic_stat["count"] }}</span>
+                <span class="stat-label">
+                    {% if request.args.get('topic') == topic_stat['topic'] %}
+                    ▶ {{ topic_stat["topic"] }}
+                    {% else %}
+                    {{ topic_stat["topic"] }}
+                    {% endif %}
+                </span>
+            </a>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- ── Danh sách bài viết ────────────────────────────────── -->
+    <div class="articles-grid">
+        {% for article in articles %}
+        <div class="article-card">
+            
+            {% if article.image_url %}
+            <div class="article-image">
+                <img src="{{ article.image_url }}" alt="{{ article.title }}" loading="lazy"
+                     onerror="this.style.display='none'">
+            </div>
+            {% endif %}
+
+            <!-- Header: Topic + Nguồn -->
+            <div class="article-header" {% if article.image_url %}style="margin-top: 1rem;"{% endif %}>
+                <span class="article-topic topic-{{ article.topic | replace(' ', '-') | lower }}">
+                    {{ article.topic }}
+                </span>
+                <span class="article-source">
+                    {% if article.source_type == 'newsapi' %}📰
+                    {% elif article.source_type == 'reddit' %}🟠
+                    {% elif article.source_type == 'github' %}🐱
+                    {% elif article.source_type == 'bingnews' %}🟦
+                    {% else %}🌐{% endif %}
+                    {{ article.source }}
+                </span>
+            </div>
+
+            <h2 class="article-title">
+                <a href="{{ url_for('pages.track_click', article_id=article.id) }}" target="_blank">{{ article.title }}</a>
+            </h2>
+
+            <p class="article-summary">{{ article.summary_vi }}</p>
+
+            <!-- Footer -->
+            <div class="article-footer">
+                <span class="article-clicks" title="Lượt xem">👆 {{ article.click_count }}</span>
+                <span class="article-score" title="Trending Score">🔥 {{ article.trending_score or 0 }}</span>
+                {% if article.source_type == 'github' %}
+                    <span class="article-comments" title="Stars">⭐ {{ "{:,}".format(article.trending_score or 0) }}</span>
+                {% else %}
+                    <span class="article-comments" title="AI Impact">🧠 {{ article.ai_impact }}/10</span>
+                {% endif %}
+                <span class="article-date">📅 {{ article.published_at[:10] if article.published_at else "N/A" }}</span>
+            </div>
+
+            <div class="article-actions">
+                <button class="action-btn pin-btn {% if article.is_pinned %}active{% endif %}"
+                        onclick="togglePin({{ article.id }})"
+                        title="{% if article.is_pinned %}Bỏ ghim{% else %}Ghim lên đầu{% endif %}">
+                    📌
+                </button>
+                <button class="action-btn fav-btn {% if article.is_favorite %}active{% endif %}"
+                        onclick="toggleFav({{ article.id }}, this)"
+                        title="{% if article.is_favorite %}Bỏ yêu thích{% else %}Yêu thích{% endif %}">
+                    {% if article.is_favorite %}⭐{% else %}☆{% endif %}
+                </button>
+                <a href="{{ url_for('pages.chat_page', article_id=article.id) }}"
+                   class="action-btn chat-btn" title="Thảo luận với AI">
+                    💬
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── PAGINATION ── -->
+    {% if total_pages > 1 and articles %}
+    <div class="pagination">
+        {% if current_page > 1 %}
+        <a href="{{ url_for('pages.dashboard', page=current_page-1, topic=current_topic, period=current_period, source=current_source) }}" class="page-btn">
+            &laquo; Trang trước
+        </a>
+        {% endif %}
+        <span class="page-info">Trang {{ current_page }} / {{ total_pages }}</span>
+        {% if current_page < total_pages %}
+        <a href="{{ url_for('pages.dashboard', page=current_page+1, topic=current_topic, period=current_period, source=current_source) }}" class="page-btn">
+            Trang sau &raquo;
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not articles %}
+    <div class="empty-state">
+        <h2>📭 Chưa có tin tức</h2>
+        <p>Hãy chạy <code>python main.py</code> để thu thập tin tức trước!</p>
+    </div>
+    {% endif %}
+
+</div>
+<script>
+// ── Dynamic topic colors ──
+const TOPIC_COLORS = [
+    { bg: 'rgba(88,166,255,0.15)', fg: '#58a6ff' },
+    { bg: 'rgba(63,185,80,0.15)', fg: '#3fb950' },
+    { bg: 'rgba(210,153,34,0.15)', fg: '#d29922' },
+    { bg: 'rgba(137,87,229,0.15)', fg: '#bc8cff' },
+    { bg: 'rgba(248,81,73,0.15)', fg: '#f85149' },
+    { bg: 'rgba(219,171,255,0.12)', fg: '#d2a8ff' },
+    { bg: 'rgba(255,166,87,0.15)', fg: '#ffa657' },
+    { bg: 'rgba(121,192,255,0.12)', fg: '#79c0ff' },
+    { bg: 'rgba(255,123,114,0.12)', fg: '#ff7b72' },
+    { bg: 'rgba(62,175,124,0.15)', fg: '#3eaf7c' },
+];
+const topicColorMap = {};
+let colorIndex = 0;
+document.querySelectorAll('.article-topic').forEach(el => {
+    const topic = el.textContent.trim();
+    if (!topicColorMap[topic]) {
+        topicColorMap[topic] = TOPIC_COLORS[colorIndex % TOPIC_COLORS.length];
+        colorIndex++;
+    }
+    el.style.background = topicColorMap[topic].bg;
+    el.style.color = topicColorMap[topic].fg;
+});
+// Also color stats
+document.querySelectorAll('.stat-label').forEach(el => {
+    const text = el.textContent.trim();
+    if (topicColorMap[text]) {
+        el.style.color = topicColorMap[text].fg;
+    }
+});
+
+async function toggleFav(articleId, btn) {
+    const res = await fetch(`/api/favorite/${articleId}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+        btn.textContent = data.is_favorite ? '⭐' : '☆';
+        btn.classList.toggle('active', data.is_favorite);
+    }
+}
+async function togglePin(articleId) {
+    const res = await fetch(`/api/pin/${articleId}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) { location.reload(); }
+}
+</script>
+{% endblock %}
